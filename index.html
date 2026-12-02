@@ -101,6 +101,15 @@ body{background:var(--page);display:flex;align-items:center;justify-content:cent
       </div>
       <div class="play">Play</div>
     </a>
+    <a class="card" href="./runner.html">
+      <div class="thumb" style="background:#F26B1D"><img src="./assets/jump-head.png" alt="SALIGAN Runner"></div>
+      <div class="meta">
+        <div class="title">SALIGAN Runner</div>
+        <div class="desc">3-lane Subway Surfers-style dash!</div>
+        <span class="best" id="bRun">Best: 0 m</span>
+      </div>
+      <div class="play">Play</div>
+    </a>
   </div>
   <div class="foot">UMYFP Christmas Institute &bull; Christ Above All</div>
 </div>
@@ -115,11 +124,13 @@ body{background:var(--page);display:flex;align-items:center;justify-content:cent
     const bd=+localStorage.getItem('saligan-def-best')||0;
     const bb=+localStorage.getItem('saligan-blk-best')||0;
     const bc=+localStorage.getItem('saligan-clm-best')||0;
+    const br=+localStorage.getItem('saligan-run-best')||0;
     document.getElementById('bTower').textContent='Best: '+bt+' floors';
     document.getElementById('bJump').textContent='Best: '+bj+' pts';
     document.getElementById('bDef').textContent='Best: Wave '+bd;
     document.getElementById('bBlk').textContent='Best: '+bb+' pts';
     document.getElementById('bClm').textContent='Best: '+bc+' m';
+    document.getElementById('bRun').textContent='Best: '+br+' m';
   }catch(e){}
   if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 })();

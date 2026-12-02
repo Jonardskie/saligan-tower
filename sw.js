@@ -1,4 +1,4 @@
-const CACHE = 'saligan-v6';
+const CACHE = 'saligan-v7';
 const ASSETS = [
   './',
   './index.html',
@@ -8,6 +8,7 @@ const ASSETS = [
   './blocks.html',
   './climb.html',
   './spy.html',
+  './runner.html',
   './manifest.webmanifest',
   './icon-192.png',
   './assets/bg-title.jpg',
