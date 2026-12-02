@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A3A5C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>SALIGAN: Who's the Spy?</title>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
+<style>
+:root{--page:#0A3A5C;--ink:#0A3A5C;--blue:#1F78E0;--gold:#FDB913;--red:#E8392B;--teal:#1FA98E;--white:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#061d30}}
+html,body{height:100%;margin:0}
+body{background:var(--page);display:flex;align-items:center;justify-content:center;font-family:'Lilita One',Impact,'Arial Black',sans-serif;color:var(--white);overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#stage{position:relative;height:100%;max-height:100%;aspect-ratio:4/5;max-width:100%;background:linear-gradient(180deg,rgba(6,29,48,.3),rgba(6,29,48,.92)),url(./assets/bg-title.jpg) center/cover;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--u)*8) calc(var(--u)*4) calc(var(--u)*4);box-sizing:border-box}
+#homeL{position:absolute;top:calc(var(--u)*1.6);left:calc(var(--u)*1.6);z-index:8;text-decoration:none;font-size:calc(var(--u)*2.2);padding:.2em .65em;box-shadow:0 calc(var(--u)*.5) 0 var(--blue)}
+.btn{font:inherit;font-size:calc(var(--u)*2.8);color:var(--ink);background:#fff;border:calc(var(--u)*.45) solid var(--ink);border-radius:calc(var(--u)*1.2);padding:.45em 1.1em;box-shadow:0 calc(var(--u)*.9) 0 var(--blue);cursor:pointer}
+.btn:active{transform:translateY(calc(var(--u)*.7));box-shadow:0 calc(var(--u)*.2) 0 var(--blue)}
+.btn.gold{background:var(--gold)}
+.btn.teal{background:var(--teal);color:#fff}
+.btn.red{background:var(--red);color:#fff}
+.screen{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*2.2);text-align:center}
+.hide{display:none!important}
+.big{font-size:calc(var(--u)*6.2);line-height:1;-webkit-text-stroke:calc(var(--u)*.4) var(--ink);paint-order:stroke fill;text-shadow:0 calc(var(--u)*.6) 0 var(--blue)}
+.sub{font-size:calc(var(--u)*2.5);text-shadow:0 2px 0 var(--ink);width:90%}
+.panel{width:100%;background:rgba(10,58,92,.88);border:calc(var(--u)*.45) solid #fff;border-radius:calc(var(--u)*2);padding:calc(var(--u)*2.5);box-sizing:border-box;display:flex;flex-direction:column;gap:calc(var(--u)*1.8)}
+.row{display:flex;align-items:center;justify-content:space-between;font-size:calc(var(--u)*2.8)}
+.step{display:flex;align-items:center;gap:calc(var(--u)*1.4)}
+.step .btn{padding:.2em .65em;font-size:calc(var(--u)*2.6)}
+select,input{font:inherit;font-size:calc(var(--u)*2.4);padding:.4em .7em;border-radius:calc(var(--u)*1);border:calc(var(--u)*.35) solid var(--ink);color:var(--ink);background:#fff;width:100%;box-sizing:border-box;text-align:center}
+.cardbox{width:100%;background:#fff;color:var(--ink);border:calc(var(--u)*.55) solid var(--ink);border-radius:calc(var(--u)*2.2);padding:calc(var(--u)*4) calc(var(--u)*2.5);box-sizing:border-box;box-shadow:0 calc(var(--u)*1.1) 0 var(--blue);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1.6)}
+.word{font-size:calc(var(--u)*5.5);color:var(--blue);line-height:1.1}
+.role-tag{display:inline-block;padding:.2em .9em;border-radius:999px;font-size:calc(var(--u)*2.4);border:3px solid var(--ink)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.4);width:100%;max-height:48%;overflow-y:auto}
+.pbtn{font:inherit;font-size:calc(var(--u)*2.4);padding:.55em .4em;background:#fff;color:var(--ink);border:calc(var(--u)*.4) solid var(--ink);border-radius:calc(var(--u)*1.2);box-shadow:0 calc(var(--u)*.6) 0 var(--blue);cursor:pointer}
+.pbtn.out{opacity:.42;background:#aab3b8;text-decoration:line-through;cursor:default;box-shadow:none}
+.pill{background:rgba(10,58,92,.9);border:2px solid #fff;border-radius:999px;padding:.25em 1em;font-size:calc(var(--u)*2.6)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <a id="homeL" class="btn" href="./index.html">← Arcade</a>
+
+  <div id="setup" class="screen">
+    <div class="big">WHO'S THE SPY?</div>
+    <div class="sub">Pass the phone, give 1-sentence clues &amp; catch the Spy!</div>
+    <div class="panel">
+      <div class="row"><span>Players</span><div class="step"><button class="btn" id="pMinus">-</button><span id="pCnt">5</span><button class="btn" id="pPlus">+</button></div></div>
+      <div class="row"><span>Spies</span><div class="step"><button class="btn" id="sMinus">-</button><span id="sCnt">1</span><button class="btn" id="sPlus">+</button></div></div>
+      <div class="row" style="flex-direction:column;align-items:stretch;gap:calc(var(--u)*1)">
+        <span style="text-align:left">Word Pack</span>
+        <select id="packSel">
+          <option value="saligan">SALIGAN &amp; Bible</option>
+          <option value="umyfp">UMYFP &amp; Fellowship</option>
+          <option value="mix">Mixed Pack</option>
+          <option value="custom">Custom Words</option>
+        </select>
+      </div>
+      <div id="custBox" class="hide" style="display:flex;flex-direction:column;gap:calc(var(--u)*1)">
+        <input id="cWord" maxlength="24" placeholder="Citizen word (e.g. Tahanan)">
+        <input id="sWord" maxlength="24" placeholder="Spy word (e.g. Simbahan)">
+      </div>
+    </div>
+    <button class="btn gold" id="goB" style="width:85%">Start Round</button>
+  </div>
+
+  <div id="pass" class="screen hide">
+    <div class="pill" id="passWho">Player 1 of 5</div>
+    <div class="cardbox" id="passCover">
+      <div style="font-size:calc(var(--u)*3.4)">Pass phone to this player</div>
+      <div style="font-size:calc(var(--u)*2.2);color:#2c5878">Make sure nobody else is peeking!</div>
+      <button class="btn gold" id="revB">Reveal My Word</button>
+    </div>
+    <div class="cardbox hide" id="passCard">
+      <span class="role-tag" id="roleTag">YOUR WORD</span>
+      <div class="word" id="secretWord">Tahanan</div>
+      <div style="font-size:calc(var(--u)*2.1);color:#2c5878" id="roleHint">Give a clue without saying the word!</div>
+      <button class="btn teal" id="nextPB">Hide &amp; Pass Phone</button>
+    </div>
+  </div>
+
+  <div id="vote" class="screen hide">
+    <div class="big" style="font-size:calc(var(--u)*4.8)">DISCUSS &amp; VOTE</div>
+    <div class="pill" id="timerPill">2:00</div>
+    <div class="sub" id="voteMsg">Give clues in a circle, then tap a player to eliminate!</div>
+    <div class="grid" id="pGrid"></div>
+    <button class="btn" id="restartB" style="font-size:calc(var(--u)*2.2)">New Round</button>
+  </div>
+
+  <div id="end" class="screen hide">
+    <div class="big" id="winTitle">CITIZENS WIN!</div>
+    <div class="cardbox">
+      <div id="endSummary" style="font-size:calc(var(--u)*2.6)"></div>
+      <div style="font-size:calc(var(--u)*2.3);color:#2c5878" id="wordReveal"></div>
+    </div>
+    <button class="btn gold" id="againB">Play Again</button>
+  </div>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const st=$('stage');
+function fit(){st.style.setProperty('--u',(st.clientWidth/100)+'px')}
+addEventListener('resize',fit);fit();
+
+const PACKS={
+  saligan:[
+    ['Pagsusuri','Paghahanda'],['Pagpapatibay','Pagtatalaga'],['Tahanan','Simbahan'],
+    ['The Rock','The Sand'],['Good Soil','Thorny Soil'],['Concrete','Steel Bars'],
+    ['Social Holiness','Works of Mercy'],['Jesus Christ','John Wesley'],['1 Corinthians 3','Matthew 7'],
+    ['Christmas Institute','Youth Camp'],['Foundation','Roof'],['Holy Spirit','Grace']
+  ],
+  umyfp:[
+    ['Fellowship','Worship'],['Choir','Praise Team'],['Bible Study','Devotional'],
+    ['Potluck','Boodle Fight'],['Guitar','Cajon'],['Pastor','Deaconess'],
+    ['Candlelight','Bonfire'],['Cross and Flame','Chalice'],['Offering','Tithe'],['Prayer Circle','Altar Call']
+  ]
+};
+
+let pCount=5,sCount=1,roles=[],words=[],curIdx=0,citWord='',spyWord='',alive=[],tSec=120,tInt=0;
+
+function updSetup(){
+  sCount=Math.min(sCount,Math.max(1,Math.floor((pCount-1)/2)));
+  $('pCnt').textContent=pCount;$('sCnt').textContent=sCount;
+}
+$('pMinus').onclick=()=>{if(pCount>3){pCount--;updSetup()}};
+$('pPlus').onclick=()=>{if(pCount<12){pCount++;updSetup()}};
+$('sMinus').onclick=()=>{if(sCount>1){sCount--;updSetup()}};
+$('sPlus').onclick=()=>{if(sCount<3&&sCount<Math.floor((pCount-1)/2)){sCount++;updSetup()}};
+$('packSel').onchange=()=>$('custBox').classList.toggle('hide',$('packSel').value!=='custom');
+
+function show(id){['setup','pass','vote','end'].forEach(k=>$(k).classList.toggle('hide',k!==id))}
+
+$('goB').onclick=()=>{
+  const pk=$('packSel').value;
+  if(pk==='custom'){
+    citWord=$('cWord').value.trim()||'Tahanan';
+    spyWord=$('sWord').value.trim()||'Simbahan';
+  }else{
+    const pool=pk==='mix'?[...PACKS.saligan,...PACKS.umyfp]:PACKS[pk];
+    const pair=pool[Math.floor(Math.random()*pool.length)];
+    const flip=Math.random()<.5;
+    citWord=flip?pair[0]:pair[1];spyWord=flip?pair[1]:pair[0];
+  }
+  roles=Array(pCount).fill('cit');
+  for(let i=0;i<sCount;i++)roles[i]='spy';
+  roles.sort(()=>Math.random()-.5);
+  words=roles.map(r=>r==='spy'?spyWord:citWord);
+  alive=Array(pCount).fill(true);
+  curIdx=0;showPass();
+};
+
+function showPass(){
+  show('pass');
+  $('passWho').textContent='Player '+(curIdx+1)+' of '+pCount;
+  $('passCover').classList.remove('hide');
+  $('passCard').classList.add('hide');
+}
+
+$('revB').onclick=()=>{
+  $('passCover').classList.add('hide');
+  $('passCard').classList.remove('hide');
+  const isSpy=roles[curIdx]==='spy';
+  $('roleTag').textContent=isSpy?'🕵️ YOU ARE THE SPY':'YOUR WORD';
+  $('roleTag').style.background=isSpy?'#E8392B':'#FDB913';
+  $('roleTag').style.color=isSpy?'#fff':'#0A3A5C';
+  $('secretWord').textContent=words[curIdx];
+  $('roleHint').textContent=isSpy?'Blend in! Figure out the Citizens’ word!':'Give a clue without giving it away!';
+};
+
+$('nextPB').onclick=()=>{
+  curIdx++;
+  if(curIdx<pCount)showPass();
+  else startVote();
+};
+
+function startVote(){
+  show('vote');
+  $('voteMsg').textContent='Give clues in a circle, then tap a player to eliminate!';
+  renderGrid();
+  clearInterval(tInt);tSec=120;updTimer();
+  tInt=setInterval(()=>{if(tSec>0){tSec--;updTimer()}},1000);
+}
+
+function updTimer(){
+  const m=Math.floor(tSec/60),s=String(tSec%60).padStart(2,'0');
+  $('timerPill').textContent=m+':'+s;
+}
+
+function renderGrid(){
+  const g=$('pGrid');g.innerHTML='';
+  for(let i=0;i<pCount;i++){
+    const b=document.createElement('button');
+    b.className='pbtn'+(alive[i]?'':' out');
+    b.textContent='Player '+(i+1)+(alive[i]?'':(roles[i]==='spy'?' (SPY)':' (OUT)'));
+    b.disabled=!alive[i];
+    b.onclick=()=>eliminate(i);
+    g.appendChild(b);
+  }
+}
+
+function eliminate(i){
+  alive[i]=false;
+  const spAlive=roles.filter((r,idx)=>r==='spy'&&alive[idx]).length;
+  const ctAlive=roles.filter((r,idx)=>r==='cit'&&alive[idx]).length;
+  $('voteMsg').textContent='Player '+(i+1)+' was a '+(roles[i]==='spy'?'SPY! 🕵️':'Citizen!');
+  renderGrid();
+  if(spAlive===0)finish(true);
+  else if(spAlive>=ctAlive)finish(false);
+}
+
+function finish(citWon){
+  clearInterval(tInt);show('end');
+  $('winTitle').textContent=citWon?'CITIZENS WIN!':'SPIES WIN!';
+  $('winTitle').style.color=citWon?'#1FA98E':'#E8392B';
+  const spyNums=roles.map((r,i)=>r==='spy'?'Player '+(i+1):null).filter(Boolean).join(', ');
+  $('endSummary').textContent='The Spy was: '+spyNums;
+  $('wordReveal').textContent='Citizen Word: '+citWord+'  •  Spy Word: '+spyWord;
+}
+
+$('restartB').onclick=()=>{clearInterval(tInt);show('setup')};
+$('againB').onclick=()=>{clearInterval(tInt);show('setup')};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
