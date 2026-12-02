@@ -109,7 +109,7 @@ function fit(){stage.style.setProperty('--u',(stage.clientWidth/100)+'px')}
 addEventListener('resize',fit);fit();
 
 const bg=new Image();bg.src='./assets/bg-play.jpg';
-const headImg=new Image();headImg.src='./assets/head.jpg';
+const headImg=new Image();headImg.src='./assets/jump-head.png';
 let best=0;try{best=+localStorage.getItem('saligan-jump-best')||0}catch(e){}
 let muted=false,AC=null;
 function snd(f,d,type,v,sl){if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),a=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,AC.currentTime);if(sl)o.frequency.exponentialRampToValueAtTime(sl,AC.currentTime+d);a.gain.setValueAtTime(v||.14,AC.currentTime);a.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(a);a.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
