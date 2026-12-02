@@ -1,5 +1,16 @@
-const CACHE = 'saligan-v2';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png'];
+const CACHE = 'saligan-v3';
+const ASSETS = [
+  './',
+  './index.html',
+  './tower.html',
+  './jump.html',
+  './manifest.webmanifest',
+  './icon-192.png',
+  './assets/bg-title.jpg',
+  './assets/bg-play.jpg',
+  './assets/head.jpg',
+  './assets/logo.png'
+];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
