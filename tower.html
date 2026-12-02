@@ -115,17 +115,17 @@ bg.onload=()=>{try{const o=document.createElement('canvas');o.width=o.height=4;c
 let best=0;try{best=+localStorage.getItem('saligan-best')||0}catch(e){}
 let muted=false,AC=null;
 function snd(f,d,type,v,sl){if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),a=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,AC.currentTime);if(sl)o.frequency.exponentialRampToValueAtTime(sl,AC.currentTime+d);a.gain.setValueAtTime(v||.15,AC.currentTime);a.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(a);a.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
-let reviveUsed=false,qOrder=[],rEnd=0,rSec=10,rLock=false,cdTimer=0;
+let revives=0,qOrder=[],rEnd=0,rSec=10,rLock=false,cdTimer=0;
 let state='title',blocks,cur,falls,parts,score,streak,cam,camT,zoom=1,zoomT=1,banner,flash,last,over_t,shake=0,savedRun=false;
 const clouds=[...Array(6)].map((_,i)=>({x:Math.random()*W,y:80+i*160,s:.6+Math.random()*.7,v:.15+Math.random()*.25}));
 const STARS=[...Array(48)].map(()=>({x:Math.random()*W,y:Math.random()*780,r:1.5+Math.random()*2.5,ph:Math.random()*6.28}));
 function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
-function reset(){reviveUsed=false;savedRun=false;blocks=[{x:(W-SW)/2,w:SW,c:-1}];falls=[];parts=[];score=0;streak=0;cam=0;camT=0;zoom=1;zoomT=1;banner=null;flash=0;spawn()}
+function reset(){revives=0;savedRun=false;blocks=[{x:(W-SW)/2,w:SW,c:-1}];falls=[];parts=[];score=0;streak=0;cam=0;camT=0;zoom=1;zoomT=1;banner=null;flash=0;spawn()}
 function spawn(){const n=blocks.length,p=blocks[n-1];const fromL=Math.random()<.5;cur={x:fromL?-p.w:W,w:p.w,c:COLORS[(n-1)%5],dir:fromL?1:-1,n}}
 function speed(){return Math.min(17,7+Math.floor(score/5)*.9)}
 function drop(){
   const p=blocks[blocks.length-1],dx=cur.x-p.x,ov=cur.w-Math.abs(dx);
-  if(ov<=0){falls.push({x:cur.x,y:BASEY-cur.n*BH,w:cur.w,c:cur.c,vy:0,r:0,vr:.01*cur.dir});snd(120,.5,'sawtooth',.2,40);vib([40,30,70]);cur.dead=true;return reviveUsed?end():askRevive()}
+  if(ov<=0){falls.push({x:cur.x,y:BASEY-cur.n*BH,w:cur.w,c:cur.c,vy:0,r:0,vr:.01*cur.dir});snd(120,.5,'sawtooth',.2,40);vib([40,30,70]);cur.dead=true;return revives>=2?end():askRevive()}
   let nb,pts=1;
   if(Math.abs(dx)<=8){streak++;pts=streak>=5?3:2;score+=pts;flash=1;nb={x:p.x,w:p.w,c:cur.c};
     if(streak>=3&&nb.w<SW){const gr=Math.min(16,SW-nb.w);nb.x-=gr/2;nb.w+=gr}
@@ -164,20 +164,30 @@ const QS=[
 ['Entire Sanctification is a life entirely perfected in what?','Love',['Wealth','Knowledge','Strength']],
 ['What is our supreme task alongside building our Saligan?','To know Christ and make Him known',['To build tall buildings','To win every game','To travel the world']],
 ['What is the UMYFP motto?','Christ Above All',['Faith in Action','Serve with Joy','Love One Another']]];
-function askRevive(){state='revive';rLock=false;
-  if(!qOrder.length)qOrder=QS.map((_,i)=>i).sort(()=>Math.random()-.5);
-  const q=QS[qOrder.pop()];$('rq').textContent=q[0];
+function askRevive(){state='revive';rLock=false;const old=$('noBtn');if(old)old.remove();
   const box=$('ropts');box.innerHTML='';
-  [q[1],...q[2]].sort(()=>Math.random()-.5).forEach(o=>{const b=document.createElement('button');b.className='btn opt';b.textContent=o;b.dataset.ok=o===q[1]?'1':'0';b.onclick=()=>answer(o===q[1],b);box.appendChild(b)});
+  if(revives===1){
+    $('rnum').parentNode.firstChild.textContent='Special Chance! ';
+    $('rq').textContent='Pogi Ba si Kuya Jonard?';
+    const yb=document.createElement('button');yb.className='btn opt';yb.textContent='Yes';yb.dataset.ok='1';yb.onclick=()=>answer(true,yb);box.appendChild(yb);
+    const nb=document.createElement('button');nb.id='noBtn';nb.className='btn opt';nb.textContent='No';
+    const dodge=e=>{e.preventDefault();e.stopPropagation();if(nb.parentNode!==$('rev'))$('rev').appendChild(nb);nb.style.position='absolute';nb.style.zIndex='10';nb.style.width='28%';nb.style.left=(8+Math.random()*64)+'%';nb.style.top=(18+Math.random()*58)+'%';snd(320,.08,'square',.1,200);vib(8)};
+    nb.addEventListener('pointerdown',dodge);nb.onclick=dodge;box.appendChild(nb);
+  }else{
+    $('rnum').parentNode.firstChild.textContent='Revive? ';
+    if(!qOrder.length)qOrder=QS.map((_,i)=>i).sort(()=>Math.random()-.5);
+    const q=QS[qOrder.pop()];$('rq').textContent=q[0];
+    [q[1],...q[2]].sort(()=>Math.random()-.5).forEach(o=>{const b=document.createElement('button');b.className='btn opt';b.textContent=o;b.dataset.ok=o===q[1]?'1':'0';b.onclick=()=>answer(o===q[1],b);box.appendChild(b)});
+  }
   rEnd=performance.now()+10000;rSec=10;$('rnum').textContent=10;$('rbar').style.width='100%';$('rev').style.display='flex';$('tools').classList.add('hide')}
-function answer(ok,btn){if(state!=='revive'||rLock)return;rLock=true;
+function answer(ok,btn){if(state!=='revive'||rLock)return;rLock=true;const nb=$('noBtn');if(nb)nb.remove();
   if(btn)btn.classList.add(ok?'ok':'bad');
   [...$('ropts').children].forEach(b=>{if(b.dataset.ok==='1')b.classList.add('ok')});
   if(ok){snd(520,.2,'triangle',.18);setTimeout(()=>snd(780,.3,'triangle',.18),150);vib([15,20,25])}
   else{snd(180,.35,'sawtooth',.16,80);vib([40,30,60])}
   setTimeout(()=>{
     if(state!=='revive')return;$('rev').style.display='none';
-    if(ok){reviveUsed=true;state='play';last=performance.now();streak=0;spawn();$('tools').classList.remove('hide');banner={t:'Revived!',l:1.6}}
+    if(ok){revives++;state='play';last=performance.now();streak=0;spawn();$('tools').classList.remove('hide');banner={t:'Revived!',l:1.6}}
     else end();
   },750)}
 function end(){state='over';over_t=performance.now();if(score>best){best=score;try{localStorage.setItem('saligan-best',best)}catch(e){}}
@@ -256,7 +266,7 @@ function step(dt){
 }
 function loop(now){
   const dt=Math.min(2.5,(now-(last||now))/16.67);last=now;
-  if(state==='revive'&&!rLock){const left=Math.max(0,rEnd-now);$('rbar').style.width=(left/100)+'%';const sc=Math.ceil(left/1000);if(sc!==rSec){rSec=sc;$('rnum').textContent=sc;snd(500,.08,'square',.08)}if(left<=0){$('rev').style.display='none';end()}}
+  if(state==='revive'&&!rLock){const left=Math.max(0,rEnd-now);$('rbar').style.width=(left/100)+'%';const sc=Math.ceil(left/1000);if(sc!==rSec){rSec=sc;$('rnum').textContent=sc;snd(500,.08,'square',.08)}if(left<=0){const nb=$('noBtn');if(nb)nb.remove();$('rev').style.display='none';end()}}
   if(state!=='paused'){if(state==='over'&&cur&&!cur.dead){cur.dead=true}step(dt)}
   draw();requestAnimationFrame(loop)}
 function getLocalLb(){try{return JSON.parse(localStorage.getItem('saligan-lb-v1')||'[]')}catch(e){return[]}}

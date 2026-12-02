@@ -104,7 +104,7 @@ let muted=false,AC=null;
 function snd(f,d,type,v,sl){if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),a=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,AC.currentTime);if(sl)o.frequency.exponentialRampToValueAtTime(sl,AC.currentTime+d);a.gain.setValueAtTime(v||.12,AC.currentTime);a.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(a);a.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 
-let grid,tray,drag=null,score=0,combo=0,state='title',reviveUsed=false,qOrder=[],rEnd=0,rSec=10,rLock=false,parts=[],banner=null,last=0;
+let grid,tray,drag=null,score=0,combo=0,state='title',revives=0,qOrder=[],rEnd=0,rSec=10,rLock=false,parts=[],banner=null,last=0;
 
 function mkTray(){
   tray=[];
@@ -117,7 +117,7 @@ function mkTray(){
 
 function start(){
   grid=[...Array(N)].map(()=>Array(N).fill(null));
-  score=0;combo=0;reviveUsed=false;parts=[];banner=null;drag=null;
+  score=0;combo=0;revives=0;parts=[];banner=null;drag=null;
   mkTray();state='play';$('title').classList.add('hide');$('over').style.display='none';$('tools').classList.remove('hide');last=performance.now();
 }
 
@@ -159,26 +159,36 @@ function place(p,gr,gc){
   }else combo=0;
 
   if(tray.every(t=>t.used))mkTray();
-  if(!anyMoves()){if(!reviveUsed)askRevive();else end()}
+  if(!anyMoves()){if(revives<2)askRevive();else end()}
 }
 
 function spark(x,y,col){for(let i=0;i<6;i++)parts.push({x,y,vx:(Math.random()-.5)*10,vy:(Math.random()-.5)*10,l:1,c:col})}
 
 function askRevive(){
-  state='revive';rLock=false;
-  if(!qOrder.length)qOrder=QS.map((_,i)=>i).sort(()=>Math.random()-.5);
-  const q=QS[qOrder.pop()];$('rq').textContent=q[0];
+  state='revive';rLock=false;const old=$('noBtn');if(old)old.remove();
   const box=$('ropts');box.innerHTML='';
-  [q[1],...q[2]].sort(()=>Math.random()-.5).forEach(o=>{
-    const b=document.createElement('button');b.className='btn opt';b.textContent=o;
-    b.dataset.ok=o===q[1]?'1':'0';b.onclick=()=>answer(o===q[1],b);box.appendChild(b);
-  });
+  if(revives===1){
+    $('rnum').parentNode.firstChild.textContent='Special Chance! ';
+    $('rq').textContent='Pogi Ba si Kuya Jonard?';
+    const yb=document.createElement('button');yb.className='btn opt';yb.textContent='Yes';yb.dataset.ok='1';yb.onclick=()=>answer(true,yb);box.appendChild(yb);
+    const nb=document.createElement('button');nb.id='noBtn';nb.className='btn opt';nb.textContent='No';
+    const dodge=e=>{e.preventDefault();e.stopPropagation();if(nb.parentNode!==$('rev'))$('rev').appendChild(nb);nb.style.position='absolute';nb.style.zIndex='10';nb.style.width='28%';nb.style.left=(8+Math.random()*64)+'%';nb.style.top=(18+Math.random()*58)+'%';snd(320,.08,'square',.1,200);vib(8)};
+    nb.addEventListener('pointerdown',dodge);nb.onclick=dodge;box.appendChild(nb);
+  }else{
+    $('rnum').parentNode.firstChild.textContent='Revive? ';
+    if(!qOrder.length)qOrder=QS.map((_,i)=>i).sort(()=>Math.random()-.5);
+    const q=QS[qOrder.pop()];$('rq').textContent=q[0];
+    [q[1],...q[2]].sort(()=>Math.random()-.5).forEach(o=>{
+      const b=document.createElement('button');b.className='btn opt';b.textContent=o;
+      b.dataset.ok=o===q[1]?'1':'0';b.onclick=()=>answer(o===q[1],b);box.appendChild(b);
+    });
+  }
   rEnd=performance.now()+10000;rSec=10;$('rnum').textContent=10;$('rbar').style.width='100%';
   $('rev').style.display='flex';$('tools').classList.add('hide');
 }
 
 function answer(ok,btn){
-  if(state!=='revive'||rLock)return;rLock=true;
+  if(state!=='revive'||rLock)return;rLock=true;const nb=$('noBtn');if(nb)nb.remove();
   if(btn)btn.classList.add(ok?'ok':'bad');
   [...$('ropts').children].forEach(b=>{if(b.dataset.ok==='1')b.classList.add('ok')});
   if(ok){snd(520,.2,'triangle',.18);setTimeout(()=>snd(780,.3,'triangle',.18),150)}
@@ -186,7 +196,7 @@ function answer(ok,btn){
   setTimeout(()=>{
     if(state!=='revive')return;$('rev').style.display='none';
     if(ok){
-      reviveUsed=true;
+      revives++;
       for(let r=2;r<=5;r++)for(let c=2;c<=5;c++){if(grid[r][c])spark(GX+c*CS+CS/2,GY+r*CS+CS/2,grid[r][c]);grid[r][c]=null}
       state='play';last=performance.now();$('tools').classList.remove('hide');banner={t:'Revived!',l:1.4};
     }else end();
@@ -256,7 +266,7 @@ function draw(){
 
 function loop(now){
   const dt=Math.min(2.2,(now-(last||now))/16.67);last=now;
-  if(state==='revive'&&!rLock){const left=Math.max(0,rEnd-now);$('rbar').style.width=(left/100)+'%';const sc=Math.ceil(left/1000);if(sc!==rSec){rSec=sc;$('rnum').textContent=sc;snd(500,.08,'square',.08)}if(left<=0){$('rev').style.display='none';end()}}
+  if(state==='revive'&&!rLock){const left=Math.max(0,rEnd-now);$('rbar').style.width=(left/100)+'%';const sc=Math.ceil(left/1000);if(sc!==rSec){rSec=sc;$('rnum').textContent=sc;snd(500,.08,'square',.08)}if(left<=0){const nb=$('noBtn');if(nb)nb.remove();$('rev').style.display='none';end()}}
   if(banner){banner.l-=dt/60;if(banner.l<=0)banner=null}
   for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=.03*dt}parts=parts.filter(p=>p.l>0);
   draw();requestAnimationFrame(loop);
