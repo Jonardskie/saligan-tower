@@ -189,8 +189,8 @@ function end(){
 }
 
 function step(dt){
-  const spd=0.011+Math.min(0.012,dist/35000);
-  dist+=spd*180*dt;trackOff=(trackOff+spd*8)%1;animT+=dt*(1+spd*35);
+  const spd=0.0048+Math.min(0.011,dist/28000);
+  dist+=spd*140*dt;trackOff=(trackOff+spd*8)%1;animT+=dt*(0.8+spd*45);
   if(invT>0)invT=Math.max(0,invT-dt/60);
   if(slideT>0)slideT=Math.max(0,slideT-dt/60);
   if(banner){banner.l-=dt/60;if(banner.l<=0)banner=null}
@@ -199,7 +199,7 @@ function step(dt){
   if(jumpY>0||jumpV!==0){jumpY+=jumpV*dt;jumpV-=1.45*dt;if(jumpY<=0){jumpY=0;jumpV=0}}
 
   spCd-=dt/60;
-  if(spCd<=0){spawnRow();spCd=Math.max(.34,.75-dist/5000)}
+  if(spCd<=0){spawnRow();spCd=Math.max(.52,1.35-dist/2400)}
 
   for(const o of objs){
     o.z+=spd*dt;
